@@ -83,7 +83,7 @@ jobs:
 
       - name: Prepare release assets
         run: |
-          ASSET="Amarok-${VERSION_NAME}-foss.apk"
+          ASSET="Amarok-v${VERSION_NAME}-foss.apk"
           cp "app/build/outputs/apk/foss/release/Amarok-v${VERSION_NAME}-foss.apk" "$ASSET"
           sha256sum "$ASSET" > "$ASSET.sha256"
           echo "ASSET=$ASSET" >> "$GITHUB_ENV"
@@ -107,10 +107,10 @@ jobs:
           NOTES="$RUNNER_TEMP/release-notes.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --notes-file "$NOTES"
-            gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber
+            gh release upload "$TAG" "$ASSET#$ASSET" "$ASSET.sha256#SHA-256 checksum" --clobber
           else
             gh release create "$TAG" \
-              "$ASSET#Amarok ${VERSION_NAME} FOSS APK" \
+              "$ASSET#$ASSET" \
               "$ASSET.sha256#SHA-256 checksum" \
               --title "Amarok ${VERSION_NAME}" \
               --notes-file "$NOTES" \
