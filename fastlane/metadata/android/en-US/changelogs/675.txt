@@ -1,0 +1,25 @@
+## Amarok v0.11.0 — excluded paths
+
+An unofficial, file-only fork of [deltazefiro/Amarok-Hider](https://github.com/deltazefiro/Amarok-Hider), based on upstream v0.10.1. This build intentionally does **not** include app hiding.
+
+### What's new
+
+- **Excluded paths** — keep selected files and folders visible while hiding everything else. Add them from **Settings → Workmode → Excluded paths**. A folder excludes all of its subfolders, and a trailing `/*` is accepted. Long-press **Add excluded folder** to enter a path manually.
+
+### Still included
+
+- File hiding with optional root-based permission hiding, panic button, Quick Settings tile, launcher widget, password/fingerprint protection, and calendar camouflage.
+- Large-folder reliability, safer opt-in folder obfuscation, long filename support, recoverable operations, and operation journal recovery.
+- Optional root-based permission hiding for NoMedia and Chmod modes.
+
+### Install
+
+- Package: `deltazero.amarok.foss`
+- Minimum Android: 8.0 (API 26)
+- APK: `Amarok-v0.11.0-foss.apk`
+- SHA-256: see the attached `Amarok-v0.11.0-foss.apk.sha256` file.
+
+> [!NOTE]
+> Amarok is not encryption. It hides files for casual privacy. Back up important data before use.
+
+**Full diff:** https://github.com/arifnurrohim/Amarok-Hider/compare/v0.10.2...v0.11.0

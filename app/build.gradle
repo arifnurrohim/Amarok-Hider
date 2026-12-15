@@ -11,8 +11,8 @@ def getGitHash = { ->
     return stdout.toString().trim()
 }
 
-def buildVersionName = project.findProperty("VERSION_NAME") ?: "0.10.1"
-def buildVersionCode = (project.findProperty("VERSION_CODE") ?: "124").toString().toInteger()
+def buildVersionName = project.findProperty("VERSION_NAME") ?: "0.11.0"
+def buildVersionCode = (project.findProperty("VERSION_CODE") ?: "130").toString().toInteger()
 
 android {
     defaultConfig {
