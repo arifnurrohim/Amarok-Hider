@@ -10,10 +10,12 @@ import androidx.preference.PreferenceScreen;
 
 import deltazero.amarok.PrefMgr;
 import deltazero.amarok.R;
+import deltazero.amarok.ui.ExcludePathsActivity;
 
 public class WorkmodeCategory extends BaseCategory {
 
     Preference switchFileHiderPref;
+    Preference excludePathsPref;
 
     public WorkmodeCategory(@NonNull FragmentActivity activity, PreferenceScreen screen) {
         super(activity, screen);
@@ -29,10 +31,22 @@ public class WorkmodeCategory extends BaseCategory {
         });
         switchFileHiderPref.setIcon(R.drawable.folder_black_24dp);
         addPreference(switchFileHiderPref);
+
+        excludePathsPref = new Preference(activity);
+        excludePathsPref.setKey(PrefMgr.EXCLUDE_FILE_PATH);
+        excludePathsPref.setTitle(R.string.exclude_paths);
+        excludePathsPref.setSummary(R.string.exclude_paths_description);
+        excludePathsPref.setIcon(R.drawable.ic_filter);
+        excludePathsPref.setIntent(new Intent(activity, ExcludePathsActivity.class));
+        addPreference(excludePathsPref);
     }
 
     @Override
     protected void onUpdate() {
         switchFileHiderPref.callChangeListener(PrefMgr.getFileHider(activity).getName());
+        int count = PrefMgr.getExcludeFilePath().size();
+        excludePathsPref.setSummary(count == 0
+                ? activity.getString(R.string.exclude_paths_description)
+                : activity.getString(R.string.exclude_paths_summary, count));
     }
 }

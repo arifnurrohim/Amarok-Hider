@@ -3,27 +3,24 @@ package deltazero.amarok.ui;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.util.Log;
 import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.io.File;
 import java.nio.file.Paths;
 import java.util.Set;
 
 import deltazero.amarok.AmarokActivity;
 import deltazero.amarok.PrefMgr;
 import deltazero.amarok.R;
-import deltazero.amarok.utils.SDCardUtil;
+import deltazero.amarok.utils.LocalPathUtil;
 
 public class SetHideFilesActivity extends AmarokActivity {
 
@@ -58,7 +55,7 @@ public class SetHideFilesActivity extends AmarokActivity {
                         // set hide path
                         // FIXME: Assign a not local file may cause an error.
                         String newPath;
-                        newPath = getPathFromUri(uri);
+                        newPath = LocalPathUtil.getPathFromUri(this, uri);
                         if (newPath == null) {
                             Log.w(TAG, "Not supported Directory: " + uri);
                             new MaterialAlertDialogBuilder(this)
@@ -117,30 +114,6 @@ public class SetHideFilesActivity extends AmarokActivity {
             }
         });
 
-    }
-
-    @Nullable
-    private String getPathFromUri(Uri uri) {
-        String[] splitUri = uri.getPath().split(":");
-        if (splitUri.length != 2) {
-            return null;
-        }
-
-        // Check if removable storage (i.e. SD card)
-        String path = SDCardUtil.getSdCardPathFromUri(this, splitUri);
-        if (path != null) {
-            return path;
-        }
-
-        // Check if external storage
-        // FIXME: `com.android.externalstorage.documents` can not exactly filter out
-        //  whether the path is in external storage or removable SdCard.
-        if ("com.android.externalstorage.documents".equals(uri.getAuthority())) {
-            return Environment.getExternalStorageDirectory() + File.separator + splitUri[1];
-        }
-
-        // Other virtual path
-        return null;
     }
 
     public void addHideFolder(View view) {

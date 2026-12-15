@@ -31,6 +31,7 @@ import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
 import deltazero.amarok.PrefMgr;
+import deltazero.amarok.utils.ExcludeFilter;
 import deltazero.amarok.utils.FileHiderUtil;
 import deltazero.amarok.utils.MediaStoreHelper;
 
@@ -65,6 +66,9 @@ public class ObfuscateFileHider extends BaseFileHider {
     @Override
     protected void process(Set<String> targetDirs, ProcessMethod method) throws InterruptedException {
         List<TreeSnapshot> snapshots = new ArrayList<>();
+        ExcludeFilter excludeFilter = method == ProcessMethod.HIDE
+                ? new ExcludeFilter(PrefMgr.getExcludeFilePath())
+                : null;
         int total = 0;
         reportProgress(0, 0, PHASE_SCANNING);
 
@@ -73,7 +77,7 @@ public class ObfuscateFileHider extends BaseFileHider {
                 throw new InterruptedException();
 
             try {
-                TreeSnapshot snapshot = snapshotTree(Paths.get(dir));
+                TreeSnapshot snapshot = snapshotTree(Paths.get(dir), excludeFilter);
                 snapshots.add(snapshot);
                 total += getUnitCount(snapshot, method);
             } catch (InterruptedException e) {
@@ -107,11 +111,26 @@ public class ObfuscateFileHider extends BaseFileHider {
         return "Obfuscate";
     }
 
-    private TreeSnapshot snapshotTree(Path targetDir) throws IOException, InterruptedException {
+    private TreeSnapshot snapshotTree(Path targetDir, @Nullable ExcludeFilter excludeFilter)
+            throws IOException, InterruptedException {
         Log.i(TAG, "Scanning file tree: " + targetDir);
         TreeSnapshot snapshot = new TreeSnapshot();
 
         Files.walkFileTree(targetDir, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                if (isCancelled() || Thread.currentThread().isInterrupted()) {
+                    snapshot.cancelled = true;
+                    return FileVisitResult.TERMINATE;
+                }
+
+                if (excludeFilter != null && excludeFilter.isExcluded(dir)) {
+                    Log.d(TAG, "Excluded directory: " + dir);
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                return FileVisitResult.CONTINUE;
+            }
+
             @Override
             public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
                 if (isCancelled() || Thread.currentThread().isInterrupted()) {
@@ -121,6 +140,11 @@ public class ObfuscateFileHider extends BaseFileHider {
 
                 if (path.getFileName().toString().equals(".nomedia"))
                     return FileVisitResult.CONTINUE;
+
+                if (excludeFilter != null && excludeFilter.isExcluded(path)) {
+                    Log.d(TAG, "Excluded file: " + path);
+                    return FileVisitResult.CONTINUE;
+                }
 
                 snapshot.files.add(path);
                 return FileVisitResult.CONTINUE;
@@ -136,7 +160,8 @@ public class ObfuscateFileHider extends BaseFileHider {
             public FileVisitResult postVisitDirectory(Path dir, IOException exc) {
                 if (exc != null)
                     Log.w(TAG, "Unable to finish directory " + dir, exc);
-                if (!dir.equals(targetDir))
+                if (!dir.equals(targetDir)
+                        && (excludeFilter == null || !excludeFilter.isExcluded(dir)))
                     snapshot.directories.add(dir);
                 return FileVisitResult.CONTINUE;
             }

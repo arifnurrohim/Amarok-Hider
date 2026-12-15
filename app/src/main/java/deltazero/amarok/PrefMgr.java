@@ -41,6 +41,7 @@ public final class PrefMgr {
     }
 
     public static final String HIDE_FILE_PATH = "hideFilePath";
+    public static final String EXCLUDE_FILE_PATH = "excludeFilePath";
     public static final String IS_HIDDEN = "isHidden";
     public static final String FILE_HIDER_MODE = "fileHiderMode";
     public static final String IS_ENABLE_AUTO_UPDATE = "isEnableAutoUpdate";
@@ -77,6 +78,15 @@ public final class PrefMgr {
 
     public static void setHideFilePath(Set<String> path) {
         mPrefEditor.putStringSet(HIDE_FILE_PATH, path);
+        mPrefEditor.apply();
+    }
+
+    public static Set<String> getExcludeFilePath() {
+        return new HashSet<>(mPrefs.getStringSet(EXCLUDE_FILE_PATH, new HashSet<>()));
+    }
+
+    public static void setExcludeFilePath(Set<String> path) {
+        mPrefEditor.putStringSet(EXCLUDE_FILE_PATH, path);
         mPrefEditor.apply();
     }
 

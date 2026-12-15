@@ -4,8 +4,11 @@ import android.content.Context;
 import android.util.Log;
 
 import java.nio.file.Paths;
+import java.util.HashSet;
 import java.util.Set;
 
+import deltazero.amarok.PrefMgr;
+import deltazero.amarok.utils.ExcludeFilter;
 import deltazero.amarok.utils.MediaStoreHelper;
 
 public class NoMediaFileHider extends BaseFileHider {
@@ -18,6 +21,9 @@ public class NoMediaFileHider extends BaseFileHider {
 
     @Override
     protected void process(Set<String> targetDirs, ProcessMethod method) throws InterruptedException {
+        ExcludeFilter excludeFilter = new ExcludeFilter(PrefMgr.getExcludeFilePath());
+        Set<String> processedDirs = new HashSet<>();
+
         for (var dir : targetDirs) {
 
             if (Thread.interrupted())
@@ -28,7 +34,12 @@ public class NoMediaFileHider extends BaseFileHider {
             try {
 
                 var path = Paths.get(dir);
+                if (excludeFilter.isExcluded(path)) {
+                    Log.i(TAG, String.format("Skipping excluded path: %s", dir));
+                    continue;
+                }
                 var nomediaFile = path.resolve(".nomedia").toFile();
+                processedDirs.add(dir);
 
                 if (method == ProcessMethod.HIDE) {
 
@@ -51,7 +62,8 @@ public class NoMediaFileHider extends BaseFileHider {
             }
         }
 
-        MediaStoreHelper.scan(context, targetDirs);
+        if (!processedDirs.isEmpty())
+            MediaStoreHelper.scan(context, processedDirs);
     }
 
     @Override

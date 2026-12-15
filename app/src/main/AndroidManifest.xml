@@ -74,6 +74,9 @@
             android:name=".ui.SetHideFilesActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.ExcludePathsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.CalendarActivity"
             android:exported="false"
             android:theme="@style/Theme.Calculator" />

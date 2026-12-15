@@ -34,6 +34,8 @@ does not require encrypting a large movie or archive first.
 ## What this fork changes
 
 - **File-only focus** — app-hiding functionality and its related UI were removed.
+- **Excluded paths** — keep selected files or folders visible while hiding
+  everything else.
 - **Large-folder reliability** — the file tree is snapshotted before renaming,
   files are processed before directories, and post-hide media scans are skipped.
 - **Safer folder renaming** — folder-name obfuscation is opt-in and disabled by
